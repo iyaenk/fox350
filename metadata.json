@@ -1,0 +1,6 @@
+{
+  "name": "FoxRoute — Peta Offline & Touring Fox 350",
+  "description": "Aplikasi peta vektor offline, navigasi GPS akurat, perencana rute touring, dan pemantau baterai real-time untuk motor listrik Polytron Fox 350.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
