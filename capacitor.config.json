@@ -1,0 +1,13 @@
+{
+  "appId": "id.foxroute.app",
+  "appName": "FoxRoute",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#05080F",
+    "webContentsDebuggingEnabled": false
+  }
+}

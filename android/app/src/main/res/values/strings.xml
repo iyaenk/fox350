@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">FoxRoute</string>
+    <string name="title_activity_main">FoxRoute</string>
+    <string name="package_name">id.foxroute.app</string>
+    <string name="custom_url_scheme">id.foxroute.app</string>
+</resources>

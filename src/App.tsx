@@ -57,6 +57,7 @@ import {
 import { useGooglePlacesSearch } from './hooks/useGooglePlaces';
 import { useGpsTracker } from './hooks/useGpsTracker';
 import { useOnlineStatus } from './hooks/usePWAInstall';
+import { useViewportLayout } from './hooks/useViewportLayout';
 import {
   deleteOfflineRegion,
   deleteSavedRouteOffline,
@@ -225,6 +226,7 @@ function FoxRouteShell({
   quotaExceeded,
 }: FoxRouteShellProps) {
   const isOnline = useOnlineStatus();
+  const { isHeadUnitSplit, isCompactLandscape } = useViewportLayout();
 
   // Head unit defaults to Obsidian Cockpit dark mode (switchable to Day mode anytime)
   const [darkMode, setDarkMode] = useState(true);
@@ -963,7 +965,7 @@ function FoxRouteShell({
           pickingWaypointIndex={pickingWaypointIndex}
           onTogglePickOnMap={(slotIdx) => {
             setPickingWaypointIndex(slotIdx);
-            if (slotIdx !== null && window.innerWidth < 768) {
+            if (slotIdx !== null && !isHeadUnitSplit) {
               setSheetSize('peek');
             }
           }}
@@ -1519,7 +1521,7 @@ function FoxRouteShell({
         : 'h-[82dvh]';
 
   return (
-    <div className="relative w-full h-[100dvh] overflow-hidden bg-slate-200 dark:bg-[#05080F] flex flex-col">
+    <div className="relative w-full h-[100dvh] overflow-hidden bg-slate-200 dark:bg-[#05080F] flex flex-col safe-area-shell">
       {quotaExceeded && (
         <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm shrink-0">
           <span>
@@ -1537,14 +1539,22 @@ function FoxRouteShell({
         </div>
       )}
 
-      {/* Main Car Head Unit Split Bezel */}
+      {/* Main Car Head Unit Split Bezel (Portrait bottom-sheet vs Landscape split head unit) */}
       <div
-        className={`flex-1 min-h-0 flex flex-col md:flex-row overflow-hidden ${
-          isNavigating ? '' : 'md:p-2 md:gap-2'
+        className={`flex-1 min-h-0 flex overflow-hidden ${
+          isHeadUnitSplit ? 'flex-row' : 'flex-col'
+        } ${
+          isNavigating
+            ? ''
+            : isHeadUnitSplit
+              ? isCompactLandscape
+                ? 'p-1.5 gap-1.5'
+                : 'p-2 gap-2'
+              : ''
         }`}
       >
-        {/* Left Permanent Automotive Dock (Desktop & Tablet Head Unit; hidden during full-screen driving mode) */}
-        {!isNavigating && (
+        {/* Left Permanent Automotive Dock (Landscape Head Unit; hidden during full-screen driving mode) */}
+        {!isNavigating && isHeadUnitSplit && (
           <HeadUnitDock
             activeTab={activeTab}
             onSelectTab={(tab) => {
@@ -1564,11 +1574,12 @@ function FoxRouteShell({
             isOnline={isOnline}
             forceOfflineMode={forceOfflineMode}
             socPercent={foxState.socPercent}
+            compactLandscape={isCompactLandscape}
           />
         )}
 
-        {isClusterFullscreen && !isNavigating ? (
-          <main className="hidden md:flex flex-1 min-w-0 min-h-0 overflow-hidden rounded-2xl border border-slate-300/80 dark:border-slate-800/90 shadow-lg">
+        {isClusterFullscreen && !isNavigating && isHeadUnitSplit ? (
+          <main className="flex flex-1 min-w-0 min-h-0 overflow-hidden rounded-2xl border border-slate-300/80 dark:border-slate-800/90 shadow-lg">
             <SpeedometerCockpitPanel
               foxState={foxState}
               onChangeFoxState={setFoxState}
@@ -1596,9 +1607,9 @@ function FoxRouteShell({
         ) : (
         <main
           className={`relative flex-1 min-w-0 min-h-0 overflow-hidden ${
-            isNavigating
+            isNavigating || !isHeadUnitSplit
               ? ''
-              : 'md:rounded-2xl md:border md:border-slate-300/80 md:dark:border-slate-800/90 shadow-lg'
+              : 'rounded-2xl border border-slate-300/80 dark:border-slate-800/90 shadow-lg'
           }`}
         >
           {useGoogleMaps ? (
@@ -1691,12 +1702,21 @@ function FoxRouteShell({
                 setRecenterSignal((s) => s + 1);
               }}
               onExitNavigation={handleExitNavigation}
+              compactLandscape={isCompactLandscape}
             />
           )}
 
           {/* Floating Map Pick Banner when user is picking a route origin/stop/destination directly on the map */}
           {!isNavigating && pickingWaypointIndex !== null && (
-            <div className="absolute top-28 left-3 right-16 md:right-auto md:w-[420px] z-30 rounded-2xl bg-amber-500 text-white shadow-2xl px-4 py-2.5 flex items-center justify-between gap-3">
+            <div
+              className={`absolute top-28 left-3 z-30 rounded-2xl bg-amber-500 text-white shadow-2xl px-4 py-2.5 flex items-center justify-between gap-3 ${
+                isHeadUnitSplit
+                  ? isCompactLandscape
+                    ? 'right-auto w-[300px]'
+                    : 'right-auto w-[380px] lg:w-[420px]'
+                  : 'right-16'
+              }`}
+            >
               <div className="flex items-center gap-2 min-w-0">
                 <Crosshair className="w-4 h-4 shrink-0" />
                 <span className="text-xs font-semibold leading-snug">
@@ -1720,7 +1740,15 @@ function FoxRouteShell({
 
           {/* Floating Map Search Bar & Category Chips (Hidden during active turn-by-turn nav) */}
           {!isNavigating && (
-            <div className="absolute top-3 left-3 right-16 md:right-auto md:w-[420px] lg:w-[440px] z-20 space-y-2 pointer-events-none">
+            <div
+              className={`absolute top-3 left-3 z-20 space-y-2 pointer-events-none ${
+                isHeadUnitSplit
+                  ? isCompactLandscape
+                    ? 'right-auto w-[300px] sm:w-[340px]'
+                    : 'right-auto w-[360px] lg:w-[440px]'
+                  : 'right-16'
+              }`}
+            >
               <div className="pointer-events-auto relative">
                 <form
                   onSubmit={handleSearchSubmit}
@@ -1973,30 +2001,32 @@ function FoxRouteShell({
                 3D
               </button>
 
-              <button
-                type="button"
-                onClick={() => setIsMapExpanded((v) => !v)}
-                title={isMapExpanded ? 'Kembali ke Split Dashboard' : 'Perluas Peta Head Unit'}
-                aria-label={isMapExpanded ? 'Tampilkan panel dashboard' : 'Perluas peta layar penuh'}
-                className={`hidden md:flex min-h-[46px] min-w-[46px] rounded-full backdrop-blur-md border shadow-xl items-center justify-center transition-colors ${
-                  isMapExpanded
-                    ? 'bg-emerald-600 text-white border-emerald-600'
-                    : 'bg-white/95 dark:bg-[#0F1623]/95 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700/80'
-                }`}
-              >
-                {isMapExpanded ? (
-                  <Columns2 className="w-5 h-5" />
-                ) : (
-                  <Maximize2 className="w-5 h-5" />
-                )}
-              </button>
+              {isHeadUnitSplit && (
+                <button
+                  type="button"
+                  onClick={() => setIsMapExpanded((v) => !v)}
+                  title={isMapExpanded ? 'Kembali ke Split Dashboard' : 'Perluas Peta Head Unit'}
+                  aria-label={isMapExpanded ? 'Tampilkan panel dashboard' : 'Perluas peta layar penuh'}
+                  className={`flex min-h-[46px] min-w-[46px] rounded-full backdrop-blur-md border shadow-xl items-center justify-center transition-colors ${
+                    isMapExpanded
+                      ? 'bg-emerald-600 text-white border-emerald-600'
+                      : 'bg-white/95 dark:bg-[#0F1623]/95 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700/80'
+                  }`}
+                >
+                  {isMapExpanded ? (
+                    <Columns2 className="w-5 h-5" />
+                  ) : (
+                    <Maximize2 className="w-5 h-5" />
+                  )}
+                </button>
+              )}
             </div>
           </div>
           )}
 
-          {/* Mini Cockpit Speedometer Strip when Map is Expanded Fullscreen (md+) */}
-          {isMapExpanded && !isNavigating && (
-            <div className="hidden md:flex absolute bottom-4 left-4 z-20 items-center gap-3 rounded-2xl bg-white/95 dark:bg-[#0F1623]/95 backdrop-blur-md border border-slate-200 dark:border-slate-700/80 shadow-2xl px-3.5 py-2">
+          {/* Mini Cockpit Speedometer Strip when Map is Expanded Fullscreen (Landscape) */}
+          {isHeadUnitSplit && isMapExpanded && !isNavigating && (
+            <div className="flex absolute bottom-4 left-4 z-20 items-center gap-3 rounded-2xl bg-white/95 dark:bg-[#0F1623]/95 backdrop-blur-md border border-slate-200 dark:border-slate-700/80 shadow-2xl px-3.5 py-2">
               <SpeedometerGauge
                 speedKmh={gps.speedKmh}
                 rideMode={foxState.rideMode}
@@ -2028,9 +2058,9 @@ function FoxRouteShell({
             </div>
           )}
 
-          {/* Portrait Mobile Bottom Expandable Sheet + Dock (< md) */}
-          {!isNavigating && (
-            <div className="md:hidden absolute bottom-0 left-0 right-0 z-20 flex flex-col">
+          {/* Portrait Mobile / Tablet Bottom Expandable Sheet + Dock */}
+          {!isNavigating && !isHeadUnitSplit && (
+            <div className="absolute bottom-0 left-0 right-0 z-20 flex flex-col">
               <div
                 className={`${sheetHeightClass} transition-[height] duration-200 ease-out rounded-t-3xl bg-white/95 dark:bg-[#0F1623]/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden`}
               >
@@ -2073,7 +2103,7 @@ function FoxRouteShell({
 
               <nav
                 aria-label="Navigasi Utama"
-                className="h-15 bg-white dark:bg-[#0B111C] border-t border-slate-200 dark:border-slate-800 grid grid-cols-5 items-center px-1 shrink-0"
+                className="min-h-15 bg-white dark:bg-[#0B111C] border-t border-slate-200 dark:border-slate-800 grid grid-cols-5 items-center px-1 shrink-0 safe-area-bottom"
               >
                 {(
                   [
@@ -2110,11 +2140,15 @@ function FoxRouteShell({
         </main>
         )}
 
-        {/* Right Split Head Unit Dashboard Column (md+ landscape head unit view; hidden in full-screen driving mode) */}
-        {!isMapExpanded && !isClusterFullscreen && !isNavigating && (
+        {/* Right Split Head Unit Dashboard Column (Landscape head unit view; hidden in full-screen driving mode) */}
+        {!isMapExpanded && !isClusterFullscreen && !isNavigating && isHeadUnitSplit && (
           <section
             aria-label="Panel Head Unit FoxRoute"
-            className="hidden md:flex flex-col w-[360px] lg:w-[410px] xl:w-[430px] gap-2 shrink-0 min-h-0"
+            className={`flex flex-col shrink-0 min-h-0 ${
+              isCompactLandscape
+                ? 'w-[290px] sm:w-[320px] lg:w-[390px] gap-1.5'
+                : 'w-[360px] lg:w-[410px] xl:w-[430px] gap-2'
+            }`}
           >
             {/* Top Tile: Fox 350 Live Instrument Cluster */}
             <HeadUnitClusterTile
@@ -2127,6 +2161,7 @@ function FoxRouteShell({
                 setActiveTab('speedo');
                 setIsMapExpanded(false);
               }}
+              compactLandscape={isCompactLandscape}
             />
 
             {/* Bottom Tile: Active Head Unit Context Card */}

@@ -15,6 +15,7 @@ interface HeadUnitClusterTileProps {
   isNavigating: boolean;
   onOpenBatteryTab: () => void;
   onOpenSpeedoTab: () => void;
+  compactLandscape?: boolean;
 }
 
 export const HeadUnitClusterTile: React.FC<HeadUnitClusterTileProps> = ({
@@ -24,6 +25,7 @@ export const HeadUnitClusterTile: React.FC<HeadUnitClusterTileProps> = ({
   isNavigating,
   onOpenBatteryTab,
   onOpenSpeedoTab,
+  compactLandscape = false,
 }) => {
   const safeRangeKm = Math.round(estimateSafeTouringRangeKm(foxState));
   const packVoltage = estimatePackVoltage(foxState.socPercent);
@@ -40,6 +42,64 @@ export const HeadUnitClusterTile: React.FC<HeadUnitClusterTileProps> = ({
   const circumference = 2 * Math.PI * radius;
   const arcFraction = Math.max(0.04, Math.min(1, foxState.socPercent / 100));
   const strokeDashoffset = circumference * (1 - arcFraction * 0.75);
+
+  if (compactLandscape) {
+    return (
+      <div className="rounded-2xl bg-white dark:bg-[#0F1623] border border-slate-200 dark:border-slate-800/90 px-2.5 py-2 shrink-0 shadow-sm flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={onOpenSpeedoTab}
+          className="flex items-baseline gap-1 px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/70 shrink-0"
+        >
+          <span className="text-base font-extrabold font-mono tabular-nums text-slate-900 dark:text-white leading-none">
+            {gps.speedKmh}
+          </span>
+          <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+            km/j
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onOpenBatteryTab}
+          className="px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/70 text-left min-w-0"
+        >
+          <div className="text-xs font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400 leading-none">
+            {foxState.socPercent}% · {safeRangeKm}km
+          </div>
+          <div className="text-[10px] font-mono tabular-nums text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+            {packVoltage}V
+          </div>
+        </button>
+
+        <div className="grid grid-cols-3 gap-1 p-0.5 rounded-lg bg-slate-100 dark:bg-slate-950/80 border border-slate-200/70 dark:border-slate-800 shrink-0">
+          {(['eco', 'normal', 'sport'] as RideMode[]).map((mode) => {
+            const active = foxState.rideMode === mode;
+            const shortLabel = mode === 'eco' ? 'E' : mode === 'normal' ? 'N' : 'S';
+            const activeClass =
+              mode === 'eco'
+                ? 'bg-emerald-600 text-white'
+                : mode === 'normal'
+                  ? 'bg-[#1A73E8] text-white'
+                  : 'bg-amber-600 text-white';
+            return (
+              <button
+                key={mode}
+                type="button"
+                onClick={() => onChangeFoxState((prev) => ({ ...prev, rideMode: mode }))}
+                className={`min-h-[30px] w-7 rounded-md text-[11px] font-bold transition-colors ${
+                  active ? activeClass : 'text-slate-600 dark:text-slate-400'
+                }`}
+                title={`Mode ${mode}`}
+              >
+                {shortLabel}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="rounded-2xl bg-white dark:bg-[#0F1623] border border-slate-200 dark:border-slate-800/90 p-3 shrink-0 shadow-sm">

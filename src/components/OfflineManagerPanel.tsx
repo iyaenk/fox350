@@ -320,12 +320,10 @@ export const OfflineManagerPanel: React.FC<OfflineManagerPanelProps> = ({
               </div>
               <div>
                 <p className="font-semibold text-slate-900 dark:text-white">
-                  2. Kemas menjadi File .APK:
+                  2. Build File .APK Otomatis di GitHub:
                 </p>
                 <p className="mt-0.5">
-                  Anda dapat memasukkan URL aplikasi yang sudah dibagikan ke{' '}
-                  <strong>PWABuilder</strong> untuk menghasilkan paket <strong>Android APK / TWA</strong>, atau mengunduh kode project ini lalu membungkusnya dengan{' '}
-                  <strong>Capacitor</strong> + Android Studio.
+                  Project ini sudah dilengkapi <strong>Capacitor Android</strong> (mendukung rotasi otomatis <strong>Portrait &amp; Landscape</strong>) dan workflow GitHub Actions. Setelah kode di-push ke GitHub, buka tab <strong>Actions → Build FoxRoute Android APK</strong> lalu unduh artefak <strong>FoxRoute-Android-APK</strong> (<code>FoxRoute-Android.apk</code>). Tambahkan GitHub Secret <code>VITE_GOOGLE_MAPS_API_KEY</code> agar APK juga memakai Google Maps live.
                 </p>
               </div>
             </div>

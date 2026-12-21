@@ -45,6 +45,7 @@ interface NavigationHudProps {
   isCameraPaused: boolean;
   onRecenter: () => void;
   onExitNavigation: () => void;
+  compactLandscape?: boolean;
 }
 
 function ManeuverIcon({
@@ -84,6 +85,7 @@ export const NavigationHud: React.FC<NavigationHudProps> = ({
   isCameraPaused,
   onRecenter,
   onExitNavigation,
+  compactLandscape = false,
 }) => {
   const [expandedDrawer, setExpandedDrawer] = useState(false);
 
@@ -120,14 +122,30 @@ export const NavigationHud: React.FC<NavigationHudProps> = ({
     <>
       {/* Google Maps Top Green Turn-by-Turn Card + "Kemudian" Sub-banner */}
       <div className="absolute top-3 left-3 right-16 z-30 pointer-events-none">
-        <div className="pointer-events-auto max-w-md shadow-2xl rounded-2xl overflow-hidden border border-emerald-400/25">
-          <div className="bg-[#0F7B42] dark:bg-[#0B6B38] text-white px-4 py-3.5 flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-xl bg-black/20 flex items-center justify-center shrink-0">
-              <ManeuverIcon type={next?.maneuver} sizeClass="w-8 h-8" />
+        <div
+          className={`pointer-events-auto shadow-2xl rounded-2xl overflow-hidden border border-emerald-400/25 ${
+            compactLandscape ? 'max-w-sm' : 'max-w-md'
+          }`}
+        >
+          <div
+            className={`bg-[#0F7B42] dark:bg-[#0B6B38] text-white flex items-center ${
+              compactLandscape ? 'px-3 py-2 gap-2.5' : 'px-4 py-3.5 gap-3.5'
+            }`}
+          >
+            <div
+              className={`rounded-xl bg-black/20 flex items-center justify-center shrink-0 ${
+                compactLandscape ? 'w-9 h-9' : 'w-12 h-12'
+              }`}
+            >
+              <ManeuverIcon type={next?.maneuver} sizeClass={compactLandscape ? 'w-6 h-6' : 'w-8 h-8'} />
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex items-baseline gap-2">
-                <span className="text-2xl font-extrabold font-mono tabular-nums tracking-tight leading-none text-white">
+                <span
+                  className={`font-extrabold font-mono tabular-nums tracking-tight leading-none text-white ${
+                    compactLandscape ? 'text-lg' : 'text-2xl'
+                  }`}
+                >
                   {distLabel}
                 </span>
                 {next?.roadName && (
@@ -136,14 +154,22 @@ export const NavigationHud: React.FC<NavigationHudProps> = ({
                   </span>
                 )}
               </div>
-              <p className="text-sm md:text-base font-semibold text-white leading-snug line-clamp-2 mt-1">
+              <p
+                className={`font-semibold text-white leading-snug mt-0.5 ${
+                  compactLandscape ? 'text-xs line-clamp-1' : 'text-sm md:text-base line-clamp-2 mt-1'
+                }`}
+              >
                 {next?.instruction ?? route.title}
               </p>
             </div>
           </div>
 
           {thenStep && (
-            <div className="bg-[#08582F] dark:bg-[#074B27] text-emerald-50 px-4 py-2 flex items-center gap-2 text-xs border-t border-white/10">
+            <div
+              className={`bg-[#08582F] dark:bg-[#074B27] text-emerald-50 flex items-center gap-2 text-xs border-t border-white/10 ${
+                compactLandscape ? 'px-3 py-1' : 'px-4 py-2'
+              }`}
+            >
               <span className="text-emerald-200 font-semibold shrink-0">Kemudian</span>
               <ManeuverIcon type={thenStep.maneuver} sizeClass="w-3.5 h-3.5 shrink-0" />
               <span className="truncate font-medium">{thenStep.instruction}</span>
@@ -180,11 +206,23 @@ export const NavigationHud: React.FC<NavigationHudProps> = ({
       </div>
 
       {/* Bottom-Left Google Maps Speedometer Badge + "Pusatkan" Recenter Pill */}
-      <div className="absolute left-3 bottom-[112px] md:bottom-[104px] z-30 flex items-end gap-2.5 pointer-events-none">
+      <div
+        className={`absolute left-3 z-30 flex items-end gap-2.5 pointer-events-none ${
+          compactLandscape ? 'bottom-[74px]' : 'bottom-[112px] md:bottom-[104px]'
+        }`}
+      >
         <div className="pointer-events-auto flex items-center gap-2">
           {/* Signature Circular Speedometer Pill */}
-          <div className="w-[62px] h-[62px] rounded-full bg-white/95 dark:bg-[#161E2E]/95 backdrop-blur-md border-2 border-slate-200 dark:border-slate-700 shadow-2xl flex flex-col items-center justify-center">
-            <span className="text-xl font-extrabold font-mono tabular-nums leading-none text-slate-900 dark:text-white">
+          <div
+            className={`rounded-full bg-white/95 dark:bg-[#161E2E]/95 backdrop-blur-md border-2 border-slate-200 dark:border-slate-700 shadow-2xl flex flex-col items-center justify-center ${
+              compactLandscape ? 'w-[52px] h-[52px]' : 'w-[62px] h-[62px]'
+            }`}
+          >
+            <span
+              className={`font-extrabold font-mono tabular-nums leading-none text-slate-900 dark:text-white ${
+                compactLandscape ? 'text-base' : 'text-xl'
+              }`}
+            >
               {gps.speedKmh}
             </span>
             <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5 leading-none">
@@ -216,7 +254,7 @@ export const NavigationHud: React.FC<NavigationHudProps> = ({
             <button
               type="button"
               onClick={onRecenter}
-              className="min-h-[42px] px-4 rounded-full bg-white dark:bg-[#1B2332] border border-slate-200 dark:border-slate-700 shadow-2xl text-[#1A73E8] dark:text-blue-400 text-xs font-bold inline-flex items-center gap-1.5 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+              className="min-h-[40px] px-3.5 rounded-full bg-white dark:bg-[#1B2332] border border-slate-200 dark:border-slate-700 shadow-2xl text-[#1A73E8] dark:text-blue-400 text-xs font-bold inline-flex items-center gap-1.5 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
             >
               <Compass className="w-4 h-4" />
               Pusatkan
@@ -226,14 +264,24 @@ export const NavigationHud: React.FC<NavigationHudProps> = ({
       </div>
 
       {/* Bottom Google Maps Navigation Sheet */}
-      <div className="absolute bottom-0 md:bottom-3 left-0 right-0 md:left-3 md:right-3 z-30 pointer-events-none">
-        <div className="pointer-events-auto max-w-2xl mx-auto rounded-t-3xl md:rounded-2xl bg-white dark:bg-[#121926] border-t md:border border-slate-200 dark:border-slate-700/90 shadow-2xl px-4 py-3">
+      <div
+        className={`absolute left-0 right-0 md:left-3 md:right-3 z-30 pointer-events-none safe-area-bottom ${
+          compactLandscape ? 'bottom-1.5' : 'bottom-0 md:bottom-3'
+        }`}
+      >
+        <div
+          className={`pointer-events-auto max-w-2xl mx-auto rounded-t-3xl md:rounded-2xl bg-white dark:bg-[#121926] border-t md:border border-slate-200 dark:border-slate-700/90 shadow-2xl ${
+            compactLandscape ? 'px-3.5 py-2' : 'px-4 py-3'
+          }`}
+        >
           <div className="flex items-center justify-between gap-3">
             {/* Exit Button (Google Maps Red Pill) */}
             <button
               type="button"
               onClick={onExitNavigation}
-              className="min-h-[46px] px-5 rounded-full bg-[#D93025] hover:bg-[#B3261E] text-white text-xs font-bold whitespace-nowrap shadow-md transition-colors shrink-0"
+              className={`rounded-full bg-[#D93025] hover:bg-[#B3261E] text-white text-xs font-bold whitespace-nowrap shadow-md transition-colors shrink-0 ${
+                compactLandscape ? 'min-h-[38px] px-4' : 'min-h-[46px] px-5'
+              }`}
             >
               Keluar
             </button>
@@ -244,7 +292,11 @@ export const NavigationHud: React.FC<NavigationHudProps> = ({
               onClick={() => setExpandedDrawer((v) => !v)}
               className="flex-1 min-w-0 text-center px-1"
             >
-              <div className="text-xl md:text-2xl font-extrabold font-mono tabular-nums text-[#0F9D58] dark:text-emerald-400 leading-tight">
+              <div
+                className={`font-extrabold font-mono tabular-nums text-[#0F9D58] dark:text-emerald-400 leading-tight ${
+                  compactLandscape ? 'text-lg' : 'text-xl md:text-2xl'
+                }`}
+              >
                 {etaStr}
               </div>
               <div className="text-xs font-mono tabular-nums text-slate-600 dark:text-slate-300 truncate mt-0.5">
